@@ -18,30 +18,37 @@ permissions:
   contents: read
 
 jobs:
+  select:
+    name: Select platform
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - id: set
+        env:
+          TARGET: ${{ inputs.platform }}
+        run: |
+          cat > matrix.json <<'EOF'
+          {"include":[
+            {"platform":"linux","os":"ubuntu-latest","script":"dist:linux","files":"dist/*.AppImage\ndist/*.deb\ndist/*.rpm\ndist/*.pacman"},
+            {"platform":"windows","os":"windows-latest","script":"dist:win","files":"dist/*.exe"},
+            {"platform":"macos","os":"macos-latest","script":"dist:mac","files":"dist/*.dmg"}
+          ]}
+          EOF
+          if [ "$TARGET" = "all" ]; then
+            result=$(cat matrix.json)
+          else
+            result=$(jq -c --arg t "$TARGET" '{include: [.include[] | select(.platform == $t)]}' matrix.json)
+          fi
+          echo "matrix=$result" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build ${{ matrix.platform }}
-    if: inputs.platform == 'all' || inputs.platform == matrix.platform
+    needs: select
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - platform: linux
-            os: ubuntu-latest
-            script: dist:linux
-            files: |
-              dist/*.AppImage
-              dist/*.deb
-              dist/*.rpm
-              dist/*.pacman
-          - platform: windows
-            os: windows-latest
-            script: dist:win
-            files: dist/*.exe
-          - platform: macos
-            os: macos-latest
-            script: dist:mac
-            files: dist/*.dmg
+      matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
