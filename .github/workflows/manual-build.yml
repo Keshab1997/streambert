@@ -1,0 +1,81 @@
+name: Manual Build Artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Which platform to build
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - linux
+          - windows
+          - macos
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    if: inputs.platform == 'all' || inputs.platform == matrix.platform
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            os: ubuntu-latest
+            script: dist:linux
+            files: |
+              dist/*.AppImage
+              dist/*.deb
+              dist/*.rpm
+              dist/*.pacman
+          - platform: windows
+            os: windows-latest
+            script: dist:win
+            files: dist/*.exe
+          - platform: macos
+            os: macos-latest
+            script: dist:mac
+            files: dist/*.dmg
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.12'
+          cache: npm
+
+      - name: Cache Electron artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/electron
+            ~/.cache/electron-builder
+          key: electron-${{ matrix.platform }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Linux packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ruby rpm libfuse2
+          sudo gem install fpm --no-document
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build ${{ matrix.script }}
+        run: npm run ${{ matrix.script }}
+
+      - name: Upload ${{ matrix.platform }} artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}-artifacts
+          path: ${{ matrix.files }}
+          if-no-files-found: error
