@@ -32,7 +32,7 @@ jobs:
             script: dist:win
             files: dist/*.exe
           - platform: macos
-            os: macos-latest
+            os: macos-15-intel
             script: dist:mac
             files: dist/*.dmg
     steps:

@@ -32,7 +32,7 @@ jobs:
           {"include":[
             {"platform":"linux","os":"ubuntu-latest","script":"dist:linux","files":"dist/*.AppImage\ndist/*.deb\ndist/*.rpm\ndist/*.pacman"},
             {"platform":"windows","os":"windows-latest","script":"dist:win","files":"dist/*.exe"},
-            {"platform":"macos","os":"macos-latest","script":"dist:mac","files":"dist/*.dmg"}
+            {"platform":"macos","os":"macos-15-intel","script":"dist:mac","files":"dist/*.dmg"}
           ]}
           EOF
           if [ "$TARGET" = "all" ]; then
