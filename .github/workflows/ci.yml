@@ -33,6 +33,12 @@ jobs:
       - name: Production Vite build
         run: npx vite build
 
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
       - name: Syntax check (Electron main, preloads, IPC)
         run: |
           node --check index.js

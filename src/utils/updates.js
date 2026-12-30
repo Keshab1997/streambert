@@ -3,7 +3,7 @@
 //
 // Supports multiple release sources (GitHub + Codeberg).
 
-export const GITHUB_REPO = "truelockmc/streambert";
+export const GITHUB_REPO = "Keshab1997/streambert";
 export const CODEBERG_REPO = "truelockmc/streambert";
 
 // ── Source registry ───────────────────────────────────────────────────────────
